@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MaisonGen — Configurer mon plan</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="page-config">
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">Maison<span>Gen</span></a>
+    <div class="nav-links">
+      <a href="/">Accueil</a>
+      <a href="/configurer" class="active">Créer un plan</a>
+    </div>
+  </div>
+</nav>
+
+<div class="config-layout">
+
+  <!-- FORMULAIRE -->
+  <div class="config-form">
+    <div class="config-header">
+      <h1>Configurez votre maison</h1>
+      <p>Renseignez vos critères — On s'occupe du reste.</p>
+    </div>
+
+    <!-- Étapes -->
+    <div class="progress-steps">
+      <div class="ps-step active" data-step="1"><span>1</span> Dimensions</div>
+      <div class="ps-sep"></div>
+      <div class="ps-step" data-step="2"><span>2</span> Style</div>
+      <div class="ps-sep"></div>
+      <div class="ps-step" data-step="3"><span>3</span> Équipements</div>
+    </div>
+
+    <form id="configForm">
+
+      <!-- ÉTAPE 1 : DIMENSIONS -->
+      <div class="form-step active" id="step1">
+        <div class="field-group">
+          <label for="surface">Surface habitable</label>
+          <div class="slider-wrap">
+            <input type="range" id="surface" name="surface"
+                   min="50" max="300" value="120" step="5"
+                   oninput="document.getElementById('surfaceVal').textContent = this.value + ' m²'"/>
+            <span class="slider-display" id="surfaceVal">120 m²</span>
+          </div>
+        </div>
+
+        <div class="fields-row">
+          <div class="field-group">
+            <label>Chambres</label>
+            <div class="counter">
+              <button type="button" class="cnt-btn" onclick="changeCount('chambres', -1)">−</button>
+              <span class="cnt-val" id="chambresVal">3</span>
+              <button type="button" class="cnt-btn" onclick="changeCount('chambres', 1)">+</button>
+            </div>
+            <input type="hidden" id="chambres" name="chambres" value="3"/>
+          </div>
+
+          <div class="field-group">
+            <label>Salles de bain</label>
+            <div class="counter">
+              <button type="button" class="cnt-btn" onclick="changeCount('sdb', -1)">−</button>
+              <span class="cnt-val" id="sdbVal">1</span>
+              <button type="button" class="cnt-btn" onclick="changeCount('sdb', 1)">+</button>
+            </div>
+            <input type="hidden" id="sdb" name="sdb" value="1"/>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Nombre d'étages</label>
+          <div class="choice-grid">
+            <div class="choice-card active" data-field="etages" data-val="0" onclick="selectChoice(this, 'etages')">
+              <div class="cc-icon">🏠</div>
+              <div class="cc-label">Plain-pied</div>
+              <div class="cc-sub">Tout au même niveau</div>
+            </div>
+            <div class="choice-card" data-field="etages" data-val="1" onclick="selectChoice(this, 'etages')">
+              <div class="cc-icon">🏢</div>
+              <div class="cc-label">R+1</div>
+              <div class="cc-sub">Rez-de-chaussée + étage</div>
+            </div>
+          </div>
+          <input type="hidden" id="etages" name="etages" value="0"/>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn-next" onclick="goStep(2)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 2 : STYLE -->
+      <div class="form-step" id="step2">
+        <div class="field-group">
+          <label>Style architectural</label>
+          <div class="choice-grid grid-4">
+            <div class="choice-card active" data-field="style" data-val="moderne" onclick="selectChoice(this, 'style')">
+              <div class="cc-icon">◼</div>
+              <div class="cc-label">Moderne</div>
+              <div class="cc-sub">Lignes épurées, toit plat</div>
+            </div>
+            <div class="choice-card" data-field="style" data-val="traditionnel" onclick="selectChoice(this, 'style')">
+              <div class="cc-icon">🏛</div>
+              <div class="cc-label">Traditionnel</div>
+              <div class="cc-sub">Toit en pente, classique</div>
+            </div>
+            <div class="choice-card" data-field="style" data-val="contemporain" onclick="selectChoice(this, 'style')">
+              <div class="cc-icon">🌿</div>
+              <div class="cc-label">Contemporain</div>
+              <div class="cc-sub">Ouvert sur la nature</div>
+            </div>
+            <div class="choice-card" data-field="style" data-val="minimaliste" onclick="selectChoice(this, 'style')">
+              <div class="cc-icon">◻</div>
+              <div class="cc-label">Minimaliste</div>
+              <div class="cc-sub">Simple et fonctionnel</div>
+            </div>
+          </div>
+          <input type="hidden" id="style" name="style" value="moderne"/>
+        </div>
+
+        <div class="step-actions two">
+          <button type="button" class="btn-back" onclick="goStep(1)">← Retour</button>
+          <button type="button" class="btn-next" onclick="goStep(3)">Suivant →</button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 3 : ÉQUIPEMENTS -->
+      <div class="form-step" id="step3">
+        <div class="field-group">
+          <label>Équipements souhaités</label>
+          <p class="field-hint">Sélectionnez tout ce que vous souhaitez inclure dans votre plan.</p>
+          <div class="extras-grid">
+            <label class="extra-card">
+              <input type="checkbox" name="extras" value="garage" checked/>
+              <div class="ec-inner"><div class="ec-icon">🚗</div><div class="ec-label">Garage</div></div>
+            </label>
+            <label class="extra-card">
+              <input type="checkbox" name="extras" value="jardin"/>
+              <div class="ec-inner"><div class="ec-icon">🌿</div><div class="ec-label">Jardin</div></div>
+            </label>
+            <label class="extra-card">
+              <input type="checkbox" name="extras" value="terrasse"/>
+              <div class="ec-inner"><div class="ec-icon">☀️</div><div class="ec-label">Terrasse</div></div>
+            </label>
+            <label class="extra-card">
+              <input type="checkbox" name="extras" value="bureau"/>
+              <div class="ec-inner"><div class="ec-icon">💼</div><div class="ec-label">Bureau</div></div>
+            </label>
+            <label class="extra-card">
+              <input type="checkbox" name="extras" value="buanderie"/>
+              <div class="ec-inner"><div class="ec-icon">🧺</div><div class="ec-label">Buanderie</div></div>
+            </label>
+            <label class="extra-card">
+              <input type="checkbox" name="extras" value="dressing"/>
+              <div class="ec-inner"><div class="ec-icon">👗</div><div class="ec-label">Dressing</div></div>
+            </label>
+            <label class="extra-card">
+              <input type="checkbox" name="extras" value="cuisine-ouverte" checked/>
+              <div class="ec-inner"><div class="ec-icon">🍳</div><div class="ec-label">Cuisine ouverte</div></div>
+            </label>
+            
+          </div>
+        </div>
+
+        <div class="step-actions two">
+          <button type="button" class="btn-back" onclick="goStep(2)">← Retour</button>
+          <button type="button" class="btn-generate" id="btnGenerate" onclick="generer()">
+            <span id="btnText">⚡ Générer mon plan</span>
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- RÉCAPITULATIF -->
+  <div class="config-recap">
+    <div class="recap-box">
+      <h3>Récapitulatif</h3>
+      <div class="recap-list" id="recapList">
+        <div class="recap-item"><span>Surface</span><strong id="r-surface">120 m²</strong></div>
+        <div class="recap-item"><span>Chambres</span><strong id="r-chambres">3</strong></div>
+        <div class="recap-item"><span>Salles de bain</span><strong id="r-sdb">1</strong></div>
+        <div class="recap-item"><span>Étages</span><strong id="r-etages">Plain-pied</strong></div>
+        <div class="recap-item"><span>Style</span><strong id="r-style">Moderne</strong></div>
+        <div class="recap-item"><span>Extras</span><strong id="r-extras">Garage, Cuisine ouverte</strong></div>
+      </div>
+      <div class="recap-note">
+        💡 Notre serveur analysera ces critères pour founir une disposition optimale de vos pièces.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- OVERLAY LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loading-spinner"></div>
+    <div class="loading-title">Génération en cours…</div>
+    <div class="loading-steps">
+      <div class="ls-step active" id="ls1">📐 Analyse de vos critères</div>
+      <div class="ls-step" id="ls2">🤖 On parametre la disposition souhaitée</div>
+      <div class="ls-step" id="ls3">🎨 Recherche du plan architectural en base ou génération</div>
+      <div class="ls-step" id="ls4">✅ Finalisation</div>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<!-- OVERLAY AUCUN RÉSULTAT -->
+<div class="noresult-overlay" id="noresultOverlay" style="display:none">
+  <div class="noresult-box">
+    <div class="noresult-icon">🔍</div>
+    <h2>Aucun plan trouvé</h2>
+    <p class="noresult-msg" id="noresultMsg">
+      AUCUN PLAN CORRESPONDANT À VOS CRITÈRES N'A ÉTÉ TROUVÉ DANS NOTRE BASE DE DONNÉES
+    </p>
+    <p class="noresult-hint">Essayez de modifier la surface, le style ou le nombre de pièces.</p>
+    <div class="noresult-btns">
+      <button class="btn-noresult-retry" onclick="fermerNoResult()">← Modifier mes critères</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.noresult-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(10, 25, 20, 0.82);
+  display: flex; align-items: center; justify-content: center;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: fadeIn .25s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.noresult-box {
+  background: #fff; border-radius: 18px; padding: 40px 36px;
+  max-width: 480px; width: 90%; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  animation: slideUp .3s ease;
+}
+@keyframes slideUp { from { transform: translateY(30px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+.noresult-icon { font-size: 3rem; margin-bottom: 12px; }
+.noresult-box h2 { font-size: 1.4rem; color: #0f2a24; margin-bottom: 14px; }
+
+.noresult-msg {
+  background: #fff5f5; border: 1.5px solid #e0a0a0; border-radius: 10px;
+  padding: 14px 18px; font-size: .88rem; font-weight: 700;
+  color: #8a2a2a; letter-spacing: .3px; line-height: 1.5;
+  margin-bottom: 14px;
+}
+.noresult-hint { font-size: .88rem; color: #6a8a7a; margin-bottom: 24px; }
+
+.btn-noresult-retry {
+  background: linear-gradient(135deg, #0f2a24, #1a4a3a);
+  color: #f4a261; border: none; padding: 12px 28px; border-radius: 9px;
+  font-size: .95rem; font-weight: 700; cursor: pointer;
+  transition: opacity .15s; width: 100%;
+}
+.btn-noresult-retry:hover { opacity: .88; }
+</style>
+
+<script>
+function fermerNoResult() {
+  document.getElementById('noresultOverlay').style.display = 'none';
+}
+</script>
+</body>
+</html>

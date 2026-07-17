@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MaisonGen — Vos plans</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="page-resultats">
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">Maison<span>Gen</span></a>
+    <div class="nav-links">
+      <a href="/">Accueil</a>
+      <a href="/configurer">Nouveau plan</a>
+    </div>
+    <a href="/configurer" class="btn-nav">+ Nouveau plan</a>
+  </div>
+</nav>
+
+<div class="resultats-layout">
+
+  <!-- COLONNE GAUCHE : plans -->
+  <div class="plan-area">
+
+    <div class="plan-toolbar">
+      <div class="plan-meta">
+        <h2>Vos plans — <span>{{ projet.style|capitalize }}</span></h2>
+        <div class="plan-tags">
+          <span class="ptag">📐 {{ projet.surface }} m²</span>
+          <span class="ptag">🛏 {{ projet.chambres }} chambre{{ 's' if projet.chambres > 1 }}</span>
+          <span class="ptag">🚿 {{ projet.sdb }} SDB</span>
+          <span class="ptag">🏠 {{ 'Plain-pied' if projet.etages == 0 else 'R+1' }}</span>
+          {% if projet.source == 'bd_image' %}
+          <span class="ptag ptag-library">📚 Depuis la base de données</span>
+          {% elif projet.source == 'bd' %}
+          <span class="ptag ptag-cache">⚡ Depuis la base de données</span>
+          {% else %}
+          <span class="ptag ptag-ai">🤖 Plans générés </span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="toolbar-btns">
+        <button class="btn-tool" onclick="telecharger()">⬇ Télécharger</button>
+        <button class="btn-tool" onclick="window.print()">🖨 Imprimer</button>
+      </div>
+    </div>
+
+    <!-- Onglets variantes -->
+    <div class="variantes-tabs">
+      {% for plan in projet.plans %}
+      <button class="vtab {% if loop.first %}active{% endif %}"
+              data-idx="{{ loop.index0 }}"
+              onclick="switchPlan({{ loop.index0 }})">
+        {% if plan.variante == 'classique' %}🏠 Classique
+        {% elif plan.variante == 'ouverte' %}🌅 Ouverte
+        {% elif plan.variante == 'compacte' %}📐 Compacte
+        {% else %}📋 {{ plan.variante|capitalize }}{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+
+    <!-- Plans (SVG ou Image) -->
+    {% for plan in projet.plans %}
+    <div class="plan-wrapper plan-slide {% if loop.first %}active{% endif %}"
+         id="plan-{{ loop.index0 }}">
+
+      {% if plan.get('type') == 'image' or plan.get('image_path') %}
+        <!-- Plan image (ajouté manuellement) -->
+        <div class="plan-image-wrap">
+          <img src="{{ plan.image_path }}" alt="{{ plan.nom }}"
+               class="plan-image" id="plan-img-{{ loop.index0 }}"/>
+          {% if plan.nom %}
+          <div class="plan-image-title">{{ plan.nom }}</div>
+          {% endif %}
+        </div>
+      {% else %}
+        <!-- Plan SVG généré -->
+        <div class="plan-svg-wrap" id="plan-svg-{{ loop.index0 }}">
+          {{ plan.svg | safe }}
+        </div>
+      {% endif %}
+
+      {% if plan.remarques %}
+      <div class="ai-note">
+        <div class="ai-note-icon">
+          {% if plan.get('type') == 'image' or plan.get('image_path') %}🏛{% else %}🤖{% endif %}
+        </div>
+        <div class="ai-note-text">
+          <strong>Description :</strong> {{ plan.remarques }}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <!-- COLONNE DROITE : détails -->
+  <div class="details-panel">
+
+    <!-- Pièces du plan actif (SVG uniquement) -->
+    {% set has_pieces = projet.plans | selectattr('pieces') | list | length > 0 %}
+    {% if has_pieces %}
+    <div class="details-card">
+      <h3>📋 Pièces du plan</h3>
+      {% for plan in projet.plans %}
+      {% if plan.pieces %}
+      <div class="pieces-list plan-detail {% if loop.first %}active{% endif %}"
+           id="detail-{{ loop.index0 }}">
+        {% for piece in plan.pieces %}
+        <div class="piece-item
+          {% if piece.etage == 1 %}piece-etage
+          {% elif piece.etage == -1 %}piece-ext{% endif %}">
+          <div class="piece-info">
+            <span class="piece-nom">{{ piece.nom }}</span>
+            <span class="piece-dim">{{ piece.largeur }}×{{ piece.longueur }} m</span>
+          </div>
+          <span class="piece-surf">
+            {{ (piece.largeur * piece.longueur)|round(1) }} m²
+          </span>
+        </div>
+        {% endfor %}
+        <div class="surface-total">
+          <span>Surface calculée</span>
+          <strong>
+            {% set total = namespace(val=0) %}
+            {% for p in plan.pieces %}
+              {% if p.etage >= 0 %}{% set total.val = total.val + (p.largeur * p.longueur) %}{% endif %}
+            {% endfor %}
+            {{ total.val|round(1) }} m²
+          </strong>
+        </div>
+      </div>
+      {% else %}
+      <div class="pieces-list plan-detail {% if loop.first %}active{% endif %}"
+           id="detail-{{ loop.index0 }}">
+        <div class="no-pieces-note">
+          <span>📚</span>
+          <p>Ce plan provient de notre bibliothèque.<br>Contactez-nous pour les détails des pièces.</p>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Critères -->
+    <div class="details-card">
+      <h3>⚙️ Critères utilisés</h3>
+      <div class="criteres-list">
+        <div class="crit-item"><span>Surface</span><strong>{{ projet.surface }} m²</strong></div>
+        <div class="crit-item"><span>Chambres</span><strong>{{ projet.chambres }}</strong></div>
+        <div class="crit-item"><span>Salles de bain</span><strong>{{ projet.sdb }}</strong></div>
+        <div class="crit-item"><span>Config.</span><strong>{{ 'Plain-pied' if projet.etages == 0 else 'R+1' }}</strong></div>
+        <div class="crit-item"><span>Style</span><strong>{{ projet.style|capitalize }}</strong></div>
+        {% if projet.extras %}
+        <div class="crit-item"><span>Extras</span><strong>{{ projet.extras | join(', ') }}</strong></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="details-card actions-card">
+      <h3>🔁 Actions</h3>
+      <a href="/configurer" class="btn-action-primary">⚡ Nouveau plan</a>
+      <button class="btn-action-secondary" onclick="telecharger()">⬇ Télécharger ce plan</button>
+      <button class="btn-action-secondary" onclick="window.print()">🖨 Imprimer</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let currentIdx = 0;
+
+function switchPlan(idx) {
+  currentIdx = idx;
+  document.querySelectorAll('.vtab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.plan-slide').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.plan-detail').forEach((d,i) => d.classList.toggle('active', i===idx));
+}
+
+function telecharger() {
+  // Essayer SVG d'abord
+  const svgEl = document.querySelector(`.plan-slide.active svg`);
+  if (svgEl) {
+    const blob = new Blob([svgEl.outerHTML], {type:'image/svg+xml'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'maisongen_plan.svg'; a.click();
+    URL.revokeObjectURL(url);
+    return;
+  }
+  // Sinon image
+  const imgEl = document.querySelector(`.plan-slide.active img.plan-image`);
+  if (imgEl) {
+    const a = document.createElement('a');
+    a.href = imgEl.src;
+    a.download = 'maisongen_plan';
+    a.click();
+  }
+}
+</script>
+
+<style>
+.variantes-tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.vtab {
+  padding:9px 20px; border-radius:9px; font-size:13px; font-weight:600;
+  border:1.5px solid var(--border); background:#fff; color:var(--text-lt);
+  cursor:pointer; transition:all .15s;
+}
+.vtab:hover { border-color:var(--orange); color:var(--orange-dk); }
+.vtab.active { background:var(--navy); border-color:var(--navy); color:var(--orange); }
+
+.plan-slide { display:none; }
+.plan-slide.active { display:block; }
+.plan-detail { display:none; }
+.plan-detail.active { display:block; }
+
+/* Image plans */
+.plan-image-wrap {
+  background:#f8f5ee; border-radius:10px; overflow:hidden;
+  border:1.5px solid #d0e0d8; text-align:center; padding:8px;
+}
+.plan-image { max-width:100%; border-radius:6px; display:block; margin:0 auto; }
+.plan-image-title {
+  text-align:center; font-size:.85rem; font-weight:600; color:#1a3a28;
+  margin-top:10px; padding:6px; background:#e8f4ee; border-radius:6px;
+}
+
+/* Badge sources */
+.ptag-library { background:#e8f0fe; color:#2a4a9a; border-color:#90a8e0 !important; }
+.ptag-cache   { background:#e8f4ed; color:#1a6b3c; border-color:#90c060 !important; }
+.ptag-ai      { background:#fff3e0; color:#8b4f00; border-color:#f4a261 !important; }
+
+.no-pieces-note {
+  display:flex; align-items:center; gap:12px; padding:16px;
+  background:#f5fdfb; border-radius:8px; border:1px solid #c0ddd4;
+}
+.no-pieces-note span { font-size:1.5rem; }
+.no-pieces-note p { font-size:.85rem; color:#4a8a7a; margin:0; }
+
+@media print {
+  .navbar,.details-panel,.plan-toolbar .toolbar-btns,
+  .ai-note,.variantes-tabs { display:none!important; }
+  .resultats-layout { display:block!important; }
+  .plan-area { width:100%!important; }
+}
+</style>
+
+</body>
+</html>

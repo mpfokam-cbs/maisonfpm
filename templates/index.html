@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MaisonGen — Trouvez vos plans de maison !</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="logo">Maison<span>Gen</span></div>
+    <div class="nav-links">
+      <a href="/">Accueil</a>
+      <a href="/configurer">Créer un plan</a>
+    </div>
+    <a href="/configurer" class="btn-nav">Commencer →</a>
+  </div>
+</nav>
+
+
+<section class="hero-section">
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">✦ Architecture Propulsée</div>
+    <h1 class="hero-title">
+      Décrivez votre maison.<br>
+      <span>On vous livre les plans!</span>
+    </h1>
+    <p class="hero-sub">
+      Entrez vos critères — surface, style, nombre de pièces —
+      et notre application vous fournit instantanément un plan architectural
+      personnalisé et téléchargeable.
+    </p>
+    <div class="hero-btns">
+      <a href="/configurer" class="btn-primary">⚡ Générer mon plan architectural</a>
+      <a href="#comment" class="btn-ghost">▶ Comment ça marche</a>
+    </div>
+  </div>
+
+  
+  <div class="hero-illustration">
+    <svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg">
+      <!-- Fond -->
+      <rect width="420" height="280" fill="#1a1a2e" rx="16"/>
+      <!-- Grille -->
+      <defs>
+        <pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse">
+          <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="420" height="280" fill="url(#g)" rx="16"/>
+
+      <!-- Plan RDC -->
+      <text x="20" y="22" font-size="8" fill="rgba(244,162,97,0.8)" font-family="sans-serif" font-weight="700" letter-spacing="1.5">REZ-DE-CHAUSSÉE</text>
+
+      <!-- Salon -->
+      <rect x="20" y="30" width="110" height="80" fill="rgba(255,248,240,0.07)" stroke="#f4a261" stroke-width="1.2" rx="1"/>
+      <text x="75" y="68" text-anchor="middle" font-size="9" fill="#f4a261" font-family="sans-serif" font-weight="600">Salon</text>
+      <text x="75" y="80" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.3)" font-family="sans-serif">5×6m · 30m²</text>
+      <rect x="42" y="30" width="28" height="4" fill="#93c5e8" rx="1"/>
+
+      <!-- Cuisine -->
+      <rect x="132" y="30" width="90" height="80" fill="rgba(240,247,255,0.07)" stroke="#7aaad4" stroke-width="1.2" rx="1"/>
+      <text x="177" y="68" text-anchor="middle" font-size="9" fill="#7aaad4" font-family="sans-serif" font-weight="600">Cuisine</text>
+      <text x="177" y="80" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.3)" font-family="sans-serif">4×5m · 20m²</text>
+      <rect x="155" y="30" width="24" height="4" fill="#93c5e8" rx="1"/>
+
+      <!-- Ch. 1 -->
+      <rect x="224" y="30" width="80" height="80" fill="rgba(245,240,250,0.07)" stroke="#9070c0" stroke-width="1.2" rx="1"/>
+      <text x="264" y="68" text-anchor="middle" font-size="9" fill="#9070c0" font-family="sans-serif" font-weight="600">Ch. 1</text>
+      <text x="264" y="80" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.3)" font-family="sans-serif">4×4m · 16m²</text>
+      <rect x="306" y="30" width="4" height="28" fill="#93c5e8" rx="1"/>
+
+      <!-- Ch. 2 -->
+      <rect x="306" y="30" width="80" height="80" fill="rgba(245,240,250,0.07)" stroke="#9070c0" stroke-width="1.2" rx="1"/>
+      <text x="346" y="68" text-anchor="middle" font-size="9" fill="#9070c0" font-family="sans-serif" font-weight="600">Ch. 2</text>
+      <text x="346" y="80" text-anchor="middle" font-size="7" fill="rgba(255,255,255,0.3)" font-family="sans-serif">3.5×4m</text>
+
+      <!-- SDB -->
+      <rect x="20" y="112" width="70" height="55" fill="rgba(240,250,245,0.07)" stroke="#40a878" stroke-width="1.2" rx="1"/>
+      <text x="55" y="142" text-anchor="middle" font-size="9" fill="#40a878" font-family="sans-serif" font-weight="600">SDB</text>
+
+      <!-- WC -->
+      <rect x="92" y="112" width="50" height="55" fill="rgba(240,250,245,0.07)" stroke="#40a878" stroke-width="1.2" rx="1"/>
+      <text x="117" y="142" text-anchor="middle" font-size="9" fill="#40a878" font-family="sans-serif" font-weight="600">WC</text>
+
+      <!-- Garage -->
+      <rect x="144" y="112" width="100" height="55" fill="rgba(245,245,240,0.07)" stroke="#909080" stroke-width="1.2" rx="1" stroke-dasharray="5,3"/>
+      <text x="194" y="142" text-anchor="middle" font-size="9" fill="#909080" font-family="sans-serif" font-weight="600">Garage</text>
+
+      <!-- Entrée -->
+      <rect x="246" y="112" width="60" height="55" fill="rgba(250,250,245,0.07)" stroke="#a09870" stroke-width="1.2" rx="1"/>
+      <text x="276" y="142" text-anchor="middle" font-size="9" fill="#a09870" font-family="sans-serif" font-weight="600">Entrée</text>
+
+      <!-- Ch. 3 -->
+      <rect x="308" y="112" width="78" height="55" fill="rgba(245,240,250,0.07)" stroke="#9070c0" stroke-width="1.2" rx="1"/>
+      <text x="347" y="142" text-anchor="middle" font-size="9" fill="#9070c0" font-family="sans-serif" font-weight="600">Ch. 3</text>
+
+      <!-- Label étage -->
+      <text x="20" y="190" font-size="8" fill="rgba(244,162,97,0.8)" font-family="sans-serif" font-weight="700" letter-spacing="1.5">ÉTAGE</text>
+
+      <!-- Pièces étage -->
+      <rect x="20" y="198" width="100" height="60" fill="rgba(245,240,250,0.07)" stroke="#9070c0" stroke-width="1.2" rx="1"/>
+      <text x="70" y="231" text-anchor="middle" font-size="9" fill="#9070c0" font-family="sans-serif" font-weight="600">Ch. Master</text>
+
+      <rect x="122" y="198" width="80" height="60" fill="rgba(245,240,250,0.07)" stroke="#9070c0" stroke-width="1.2" rx="1"/>
+      <text x="162" y="231" text-anchor="middle" font-size="9" fill="#9070c0" font-family="sans-serif" font-weight="600">Ch. 4</text>
+
+      <rect x="204" y="198" width="65" height="60" fill="rgba(240,250,245,0.07)" stroke="#40a878" stroke-width="1.2" rx="1"/>
+      <text x="236" y="231" text-anchor="middle" font-size="9" fill="#40a878" font-family="sans-serif" font-weight="600">SDB</text>
+
+      <rect x="271" y="198" width="50" height="60" fill="rgba(245,240,250,0.07)" stroke="#b070c8" stroke-width="1.2" rx="1"/>
+      <text x="296" y="231" text-anchor="middle" font-size="9" fill="#b070c8" font-family="sans-serif" font-weight="600">Dressing</text>
+
+      <rect x="323" y="198" width="63" height="60" fill="rgba(250,245,255,0.07)" stroke="#c07070" stroke-width="1.2" rx="1"/>
+      <text x="354" y="231" text-anchor="middle" font-size="9" fill="#c07070" font-family="sans-serif" font-weight="600">Bureau</text>
+
+      <!-- Badge IA -->
+      <rect x="20" y="265" width="80" height="10" fill="rgba(244,162,97,0.15)" rx="5"/>
+      <text x="60" y="273" text-anchor="middle" font-size="7" fill="#f4a261" font-family="sans-serif">Des plans pour tous</text>
+    </svg>
+  </div>
+</div>
+</section>
+
+<!-- STATS -->
+<section class="stats-band">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-n">30 sec</div><div class="stat-l">Temps de génération</div></div>
+    <div class="stat-item"><div class="stat-n">Plusieurs</div><div class="stat-l">Combinaisons possibles</div></div>
+    <div class="stat-item"><div class="stat-n">100%</div><div class="stat-l">Personnalisé</div></div>
+    <div class="stat-item"><div class="stat-n">Simple</div><div class="stat-l">Sans inscription</div></div>
+  </div>
+</div>
+</section>
+
+<!-- COMMENT ÇA MARCHE -->
+<section class="how-it-works" id="comment">
+  <div class="section-inner">
+    <h2 class="section-title">Comment ça marche ?</h2>
+    <p class="section-sub">Trois étapes simples pour obtenir votre plan</p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon">📝</div>
+        <h3>Décrivez votre maison</h3>
+        <p>Surface, nombre de pièces, style architectural, équipements souhaités…</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon">🤖</div>
+        <h3>On fournit le plan</h3>
+        <p>Notre serveur analyse vos critères et recherche des plans adaptés a ceux-ci.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon">📐</div>
+        <h3>Visualisez et téléchargez</h3>
+        <p>Consultez votre plan architectural avec les dimensions et les surfaces détaillées.</p>
+      </div>
+    </div>
+    <div class="how-cta">
+      <a href="/configurer" class="btn-primary">Créer mon plan maintenant →</a>
+    </div>
+  </div>
+</div>
+</section>
+
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="logo">Maison<span>Gen</span></div>
+    <p>Fournisseur de plans de maison architectural de qualité.</p>
+  </div>
+</footer>
+
+</body>
+</html>
